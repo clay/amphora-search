@@ -3,6 +3,12 @@
   "version": "8.0.1",
   "description": "Making it easier to use Elastic Search with Amphora",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "lib",
+    "mappings",
+    "!**/*.test.js"
+  ],
   "scripts": {
     "test": "npm run lint && npm run jest",
     "jest": "jest",
