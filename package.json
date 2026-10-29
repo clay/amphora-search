@@ -30,7 +30,7 @@
     "body-parser": "^1.17.1",
     "clay-log": "^1.1.0",
     "clayutils": "^3.0.0",
-    "elasticsearch": "^13.0.1",
+    "elasticsearch": "^16.7.3",
     "express": "^4.16.3",
     "highland": "^2.11.1",
     "lodash": "^4.17.20",
