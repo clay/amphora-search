@@ -31,7 +31,7 @@ Require `amphora-search` where you instantiate Amphora. Calling it sets up Elast
 const amphoraSearch = require('amphora-search');
 
 amphoraSearch({
-  // skipMappings: true,  // do not load ./search/mappings (the indices of the package itself are loaded anyway)
+  // skipMappings: true,  // load no mappings: not ./search/mappings, and not the package's own pages, layouts, sites and users indices
   // skipHandlers: true   // do not load ./search/handlers
 }).then(plugin => amphora({
   app,
