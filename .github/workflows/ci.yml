@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [master]
+  # lets the release workflow run the same checks before it publishes
+  workflow_call:
 
 permissions:
   contents: read
