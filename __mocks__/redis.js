@@ -1,5 +1,5 @@
 'use strict';
 
-const redis = jest.genMockFromModule('redis');
+const redis = jest.createMockFromModule('redis');
 
 module.exports = redis;

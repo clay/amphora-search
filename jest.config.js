@@ -4,6 +4,7 @@ module.exports = {
   testEnvironment: 'node',
   verbose: true,
   clearMocks: true,
+  setupFilesAfterEnv: ['<rootDir>/test/setup.js'],
   collectCoverage: true,
   collectCoverageFrom: [
     '!coverage/**',

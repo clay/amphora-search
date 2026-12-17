@@ -16,43 +16,52 @@ When dealing with component data we sometimes want to have feeds of data and tha
 
 With this module you should be able to generate all the feeds your users and readers need.
 
+## Requirements
+
+- Node.js 26.12.1 or later.
+- Amphora 8 (checked against 8.4.1): the plugin is called with `(router, storage, publish, sites)`.
+- Elasticsearch 6.x. The client is set to the 6.8 API; the indices use the single `_doc` type.
+- Redis, for the event bus Amphora publishes to (`CLAY_BUS_HOST`).
+
 ## Integration
 
-First, ensure that you have a compatible version of Amphora installed (2.13.0 or greater) and require `amphora-search` from wherever you are instantiating Amphora,
+Require `amphora-search` where you instantiate Amphora. Calling it sets up Elasticsearch (the client, and the indices, aliases and mappings it finds) and connects to the event bus. It resolves with the plugin you hand to Amphora, so do it _before_ Amphora is instantiated: your components may need the ES client during Amphora's bootstrap.
 
 ```javascript
 const amphoraSearch = require('amphora-search');
-```
 
-Second, instantiate Amphora Search _before_ Amphora is instantiated. This is because your Amphora instance might have components who require a connection to ES and you want to make sure the client is available for the bootstrap phase of Amphora.
-
-```javascript
-amphoraSearch.setup({
-  app: app,
-  prefix: process.env.ELASTIC_PREFIX, // will be empty on raw environments, set on feature branches
-  db: amphora.db,
-  sites: amphora.sites,
-  mappings: path.resolve('./search/mappings'),
-  handlers: path.resolve('./search/handlers')
-}).then(() => {
-  // ...instantiate Amphora and anything else.
-});
-```
-We'll discuss each one of the properties that are passed into the `setup` function in the Wiki.
-
-Finally, you'll want to make sure you tell Amphora that Amphora Search is a plugin.
-
-```javascript
-return amphora({
-  app: app,
+amphoraSearch({
+  // skipMappings: true,  // load no mappings: not ./search/mappings, and not the package's own pages, layouts, sites and users indices
+  // skipHandlers: true   // do not load ./search/handlers
+}).then(plugin => amphora({
+  app,
   providers: ['apikey', amphoraProvider],
   sessionStore: redisStore,
-  plugins: [
-    amphoraSearch
-  ]
-});
+  storage,
+  eventBus,
+  plugins: [plugin]
+}));
 ```
-This will is the most important part. Without passing in the plugin instance that you created you won't be able to take advantage of all the functionality of the module.
+
+Mappings are `.yml` files in `./search/mappings` (the file name is the index name) and handlers are `.js` files in `./search/handlers`, both relative to the working directory. The package manages the `sites`, `pages`, `layouts` and `users` indices itself.
+
+### Environment variables
+
+| Variable | |
+| --- | --- |
+| `ELASTIC_HOST` | The Elasticsearch URL. Required. |
+| `ELASTIC_PREFIX` | Prefix for every index and alias name (`<prefix>_pages`), for feature branches and local development. |
+| `CLAY_BUS_HOST` | Redis URL of the event bus, `redis://<host>[:<port>][/<db>]`. Required. |
+| `CLAY_BUS_NAMESPACE` | Prefix of the bus channels. Defaults to `clay`. |
+| `AMPHORA_SEARCH_UPDATE_LISTS` | `false` to stop this process from updating the `pages`, `layouts` and `users` indices from bus events. |
+| `AMPHORA_SEARCH_PAGES_RETRY` | `retryOnConflict` for updates of the `pages` index. |
+
+## What it exports
+
+- `elastic`, `getInstance()`: the Elasticsearch wrapper (`put`, `update`, `batch`, `getDocument`, `existsDocument`, `del`, `query`, index and alias helpers) and the client itself.
+- `helpers`, `filters`: what handlers use to turn the ops of a save event into documents (`convertRedisBatchtoElasticBatch`, `parseOpValue`, `normalizeOpValuesWithMapping`, `isPublished`, `filterRefs`...).
+- `subscribe(topic[, filter])`, `on(topic, handler[, filter])`, `dispatch(topic, payload)`: events from Amphora (`save`, `saveMeta`, `publishPage`...). `subscribe` returns a Highland stream and is deprecated in favour of `on`.
+- `indexWithPrefix`, `stripPrefix`.
 
 ## How to use
 
