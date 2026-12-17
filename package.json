@@ -31,11 +31,11 @@
     "clay-kiln"
   ],
   "dependencies": {
-    "amphora-fs": "^2.0.0",
+    "amphora-fs": "^3.0.0",
     "bluebird": "^3.5.0",
     "body-parser": "^1.17.1",
     "clay-log": "^1.6.0",
-    "clayutils": "^3.0.0",
+    "clayutils": "^4.0.0",
     "elasticsearch": "^16.7.3",
     "express": "^4.16.3",
     "highland": "^2.11.1",
