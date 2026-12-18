@@ -18,7 +18,7 @@ With this module you should be able to generate all the feeds your users and rea
 
 ## Requirements
 
-- Node.js 26.12.1 or later.
+- Node.js 26.15.1 or later.
 - Amphora 8 (checked against 8.4.1): the plugin is called with `(router, storage, publish, sites)`.
 - Elasticsearch 6.x. The client is set to the 6.8 API; the indices use the single `_doc` type.
 - Redis, for the event bus Amphora publishes to (`CLAY_BUS_HOST`).
